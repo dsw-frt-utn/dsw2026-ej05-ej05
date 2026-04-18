@@ -6,15 +6,15 @@ namespace Dsw2026Ej5.Domain;
 
 public abstract class Vehiculo
 {
-    private string patente;
-    private string marca;
-    private string modelo;
-    private int anio;
-    private double capacidadCarga;
-    private Sucursal sucursal;
+    protected string patente;
+    protected Marca marca;
+    protected string modelo;
+    protected int anio;
+    protected double capacidadCarga;
+    protected Sucursal sucursal;
     private VehiculoTipo tipo;
 
-    protected Vehiculo(VehiculoTipo tipo, string patente, string marca, string modelo, int anio, double capacidadCarga, Sucursal sucursal)
+    public Vehiculo(VehiculoTipo tipo, string patente, Marca marca, string modelo, int anio, double capacidadCarga, Sucursal sucursal)
     {
         this.patente = patente;
         this.marca = marca;
@@ -30,7 +30,7 @@ public abstract class Vehiculo
         return patente;
     }
 
-    public string GetMarca()
+    public Marca GetMarca()
     {
         return marca;
     }
