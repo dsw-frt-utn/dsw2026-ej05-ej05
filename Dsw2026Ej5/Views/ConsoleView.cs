@@ -8,6 +8,7 @@ public class ConsoleView
         string? opcion = null;
         do
         {
+            _vehiculos = Controlador.GetVehiculos();
             LimpiarPantalla();
             DibujarLinea();
             CentrarTexto("Menú Principal - Empresa de Transporte", out int _);
@@ -26,7 +27,7 @@ public class ConsoleView
             }
             else if (opcion == "2")
             {
-                Console.WriteLine("Agregando vehículo...");
+                AgregarVehiculo();
             }
         }
         while (opcion != "3");
@@ -59,6 +60,104 @@ public class ConsoleView
         for (int i = 0; i < with; i++)
         {
             Console.Write("-");
+        }
+    }
+
+    private static void AgregarVehiculo()
+    {
+        LimpiarPantalla();
+        DibujarLinea();
+        CentrarTexto("Agregar Vehículo", out int _);
+        DibujarLinea();
+
+        var sucursales = Controlador.GetSucursales();
+        if (sucursales.Count == 0)
+        {
+            Console.WriteLine("No hay sucursales cargadas. No se puede agregar el vehículo.");
+            Console.WriteLine("Presione una tecla para volver al menú...");
+            Console.ReadLine();
+            return;
+        }
+
+        Console.WriteLine("Tipo de vehículo:");
+        Console.WriteLine("1. Eléctrico");
+        Console.WriteLine("2. Combustible");
+        int tipo = LeerEntero("Ingrese una opción (1 ó 2): ", op => op == 1 || op == 2);
+
+        string patente = LeerTexto("Patente: ", texto => !Controlador.ExisteVehiculo(texto), "Ya existe un vehículo con esa patente.");
+        string marca = LeerTexto("Marca: ");
+        string modelo = LeerTexto("Modelo: ");
+        int anio = LeerEntero("Año: ", a => a > 1950 && a <= 2026);
+        double capacidadCarga = LeerDecimal("Capacidad de carga (kg): ", c => c > 0);
+
+        Console.WriteLine("\nSucursales disponibles:");
+        foreach (var sucursal in sucursales)
+        {
+            Console.WriteLine($"- {sucursal.GetCodigo()} ({sucursal.GetCiudad()})");
+        }
+        string codigoSucursal = LeerTexto("Código de sucursal: ", codigo => Controlador.GetSucursales().Exists(s => s.GetCodigo() == codigo), "No existe una sucursal con ese código.");
+
+        bool agregado;
+        if (tipo == 1)
+        {
+            double kwhBase = LeerDecimal("Consumo base (kWh cada 100 km): ", k => k > 0);
+            agregado = Controlador.AgregarVehiculoElectrico(patente, marca, modelo, anio, capacidadCarga, codigoSucursal, kwhBase);
+        }
+        else
+        {
+            double kmPorLitro = LeerDecimal("Kilómetros por litro: ", k => k > 0);
+            double litrosExtra = LeerDecimal("Litros extra (por cada 15 km, si el vehículo tiene más de 5 años de antigüedad): ", l => l >= 0);
+            agregado = Controlador.AgregarVehiculoCombustible(patente, marca, modelo, anio, capacidadCarga, codigoSucursal, kmPorLitro, litrosExtra);
+        }
+
+        DibujarLinea();
+        Console.WriteLine(agregado ? "Vehículo agregado correctamente." : "No se pudo agregar el vehículo.");
+        Console.WriteLine("Presione una tecla para volver al menú...");
+        Console.ReadLine();
+    }
+
+    private static int LeerEntero(string mensaje, Func<int, bool>? esValido = null)
+    {
+        int valor;
+        while (true)
+        {
+            Console.Write(mensaje);
+            string? entrada = Console.ReadLine();
+            if (int.TryParse(entrada, out valor) && (esValido == null || esValido(valor)))
+            {
+                return valor;
+            }
+            Console.WriteLine("Valor inválido, intente nuevamente.");
+        }
+    }
+
+    private static double LeerDecimal(string mensaje, Func<double, bool>? esValido = null)
+    {
+        double valor;
+        while (true)
+        {
+            Console.Write(mensaje);
+            string? entrada = Console.ReadLine();
+            if (double.TryParse(entrada, out valor) && (esValido == null || esValido(valor)))
+            {
+                return valor;
+            }
+            Console.WriteLine("Valor inválido, intente nuevamente.");
+        }
+    }
+
+    private static string LeerTexto(string mensaje, Func<string, bool>? esValido = null, string mensajeError = "Valor inválido, intente nuevamente.")
+    {
+        string? valor;
+        while (true)
+        {
+            Console.Write(mensaje);
+            valor = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(valor) && (esValido == null || esValido(valor)))
+            {
+                return valor;
+            }
+            Console.WriteLine(mensajeError);
         }
     }
 
